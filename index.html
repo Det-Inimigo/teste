@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AstroShield P2P - Multiplayer Online</title>
+    <title>🚀 AstroShield P2P - Multiplayer Online</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
         * {
             margin: 0;
             padding: 0;
@@ -12,31 +14,63 @@
         }
 
         body {
-            background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 100%);
+            background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 50%, #0d0d3d 100%);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            font-family: 'Arial', sans-serif;
+            font-family: 'Orbitron', 'Arial', sans-serif;
             padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Estrelas de fundo animadas */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
         }
 
         #gameContainer {
-            background: rgba(0, 0, 0, 0.8);
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 0 80px rgba(0, 255, 255, 0.2),
+                        0 0 40px rgba(0, 255, 255, 0.1),
+                        inset 0 0 30px rgba(0, 255, 255, 0.05);
             max-width: 1100px;
             width: 100%;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
         }
 
         canvas {
-            border: 2px solid #00ffff;
-            border-radius: 10px;
-            background: #000011;
+            border: 3px solid #00ffff;
+            border-radius: 15px;
+            background: radial-gradient(ellipse at center, #000022 0%, #000011 100%);
             display: block;
             margin: 0 auto;
             max-width: 100%;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3),
+                        inset 0 0 50px rgba(0, 0, 0, 0.5);
         }
 
         #menu {
@@ -46,86 +80,157 @@
         }
 
         #menu h1 {
-            font-size: 48px;
-            text-shadow: 0 0 30px rgba(0, 255, 255, 0.7);
-            margin-bottom: 10px;
+            font-size: 52px;
+            font-weight: 900;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.7),
+                         0 0 60px rgba(0, 255, 255, 0.4),
+                         0 0 90px rgba(0, 255, 255, 0.2);
+            margin-bottom: 5px;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.3); }
+            to { text-shadow: 0 0 40px rgba(0, 255, 255, 0.8), 0 0 80px rgba(0, 255, 255, 0.5), 0 0 120px rgba(0, 255, 255, 0.3); }
         }
 
         #menu h2 {
             color: #ffff00;
             margin-bottom: 30px;
+            font-size: 18px;
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+            font-weight: 400;
+        }
+
+        .menu-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 30px 0;
         }
 
         .btn {
-            background: #00ffff;
+            background: linear-gradient(135deg, #00ffff 0%, #0088ff 100%);
             color: #000;
             border: none;
-            padding: 15px 30px;
-            border-radius: 25px;
+            padding: 15px 35px;
+            border-radius: 50px;
             font-size: 18px;
             cursor: pointer;
-            font-weight: bold;
-            margin: 10px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
             transition: all 0.3s;
             text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
         }
 
         .btn:hover {
-            background: #00cccc;
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 255, 255, 0.5);
+            background: linear-gradient(135deg, #00ffff 0%, #00aaff 100%);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(135deg, #ff8800 0%, #ff5500 100%);
+            box-shadow: 0 5px 20px rgba(255, 136, 0, 0.3);
+        }
+
+        .btn.secondary:hover {
+            box-shadow: 0 8px 30px rgba(255, 136, 0, 0.5);
+            background: linear-gradient(135deg, #ffaa00 0%, #ff6600 100%);
         }
 
         .btn:disabled {
-            background: #666;
+            background: #333 !important;
+            color: #666;
             cursor: not-allowed;
-            transform: none;
+            transform: none !important;
+            box-shadow: none !important;
         }
 
         #roomInfo {
-            margin: 20px 0;
-            padding: 15px;
-            background: rgba(0, 255, 255, 0.1);
-            border-radius: 10px;
-            border: 1px solid #00ffff;
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(0, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
         }
 
         #roomId {
-            font-size: 24px;
+            font-size: 36px;
             color: #ffff00;
-            font-weight: bold;
-            letter-spacing: 2px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
         }
 
-        .input-group {
-            margin: 20px 0;
+        .copy-btn {
+            background: #ffff00;
+            color: #000;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            margin-left: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(255, 255, 0, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: #ffcc00;
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 255, 0, 0.5);
         }
 
         input {
-            padding: 10px 20px;
+            padding: 15px 25px;
             font-size: 18px;
-            border-radius: 25px;
+            border-radius: 50px;
             border: 2px solid #00ffff;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.7);
             color: #00ffff;
             text-align: center;
-            margin-right: 10px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            transition: all 0.3s;
         }
 
         input:focus {
             outline: none;
             border-color: #ffff00;
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.3);
         }
 
         #ui {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 15px;
+            margin-top: 20px;
             color: #00ffff;
             font-size: 18px;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
         }
 
         .player-info {
@@ -135,70 +240,104 @@
         }
 
         .player-stat {
-            background: rgba(0, 255, 255, 0.1);
-            border: 1px solid #00ffff;
-            border-radius: 10px;
-            padding: 10px;
-            min-width: 100px;
+            background: rgba(0, 255, 255, 0.08);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            min-width: 120px;
             text-align: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .player-stat:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .player-stat.active {
+            border-color: #00ff00 !important;
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.3) !important;
+            background: rgba(0, 255, 0, 0.1) !important;
         }
 
         .hearts {
-            color: #ff0000;
-            font-size: 20px;
+            font-size: 22px;
+            margin: 8px 0;
+            animation: heartBeat 1s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
         }
 
         .weapon-upgrade {
             color: #ffff00;
-            font-size: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 255, 0, 0.5);
         }
 
         #score {
-            font-size: 24px;
+            font-size: 28px;
             color: #ffff00;
-            text-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+            text-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+            font-weight: 900;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 0, 0.3);
         }
 
         #controls {
             color: #00ffff;
             text-align: center;
-            margin-top: 10px;
-            font-size: 14px;
-            display: none;
+            margin-top: 15px;
+            font-size: 16px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        #controls strong {
+            color: #ffff00;
+            font-size: 18px;
+            text-shadow: 0 0 10px rgba(255, 255, 0, 0.5);
         }
 
         .status {
-            padding: 5px 15px;
-            border-radius: 15px;
+            padding: 8px 18px;
+            border-radius: 25px;
             display: inline-block;
             margin: 5px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
         }
 
         .connected {
-            background: rgba(0, 255, 0, 0.2);
+            background: rgba(0, 255, 0, 0.15);
             color: #00ff00;
-            border: 1px solid #00ff00;
+            border: 1px solid rgba(0, 255, 0, 0.5);
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
         }
 
         .disconnected {
-            background: rgba(255, 0, 0, 0.2);
+            background: rgba(255, 0, 0, 0.15);
             color: #ff0000;
-            border: 1px solid #ff0000;
+            border: 1px solid rgba(255, 0, 0, 0.5);
         }
 
-        .copy-btn {
-            background: #ffff00;
-            color: #000;
-            border: none;
-            padding: 5px 15px;
-            border-radius: 15px;
-            cursor: pointer;
-            font-size: 14px;
-            margin-left: 10px;
+        .pulse {
+            animation: pulse 2s infinite;
         }
 
-        .copy-btn:hover {
-            background: #ffcc00;
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
         }
 
         @media (max-width: 768px) {
@@ -209,34 +348,46 @@
                 width: 100%;
                 height: auto;
             }
+            .btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+            #roomId {
+                font-size: 24px;
+            }
         }
     </style>
 </head>
 <body>
+    <!-- Estrelas de fundo -->
+    <div class="stars" id="stars"></div>
+
     <div id="gameContainer">
         <div id="menu">
-            <h1>🚀 AstroShield P2P</h1>
-            <h2>Multiplayer Online sem Servidor</h2>
+            <h1>🚀 ASTROSHIELD</h1>
+            <h2>⚡ Multiplayer P2P - Até 4 Jogadores</h2>
             
-            <button class="btn" onclick="createRoom()">🎮 Criar Sala</button>
-            <button class="btn" onclick="showJoinRoom()">🔗 Entrar em Sala</button>
+            <div class="menu-buttons">
+                <button class="btn" onclick="createRoom()">🎮 Criar Sala</button>
+                <button class="btn secondary" onclick="showJoinRoom()">🔗 Entrar em Sala</button>
+            </div>
             
             <div id="roomInfo" style="display: none;">
-                <p>Sua Sala: <span id="roomId"></span></p>
-                <button class="copy-btn" onclick="copyRoomId()">📋 Copiar ID</button>
-                <p style="margin-top: 10px; font-size: 14px;">Compartilhe este ID com seus amigos!</p>
-                <div id="playerStatus"></div>
+                <p style="font-size: 16px; margin-bottom: 15px;">🔑 Código da Sala:</p>
+                <span id="roomId"></span>
+                <button class="copy-btn" onclick="copyRoomId()">📋 Copiar</button>
+                <p style="margin-top: 15px; font-size: 14px; color: #aaa;">Compartilhe este código com seus amigos!</p>
+                <div id="playerStatus" style="margin-top: 20px;"></div>
             </div>
 
-            <div id="joinRoom" style="display: none;">
-                <div class="input-group">
-                    <input type="text" id="joinRoomId" placeholder="ID da Sala" maxlength="20">
-                    <button class="btn" onclick="joinRoom()">Entrar</button>
-                </div>
+            <div id="joinRoom" style="display: none; margin-top: 30px;">
+                <input type="text" id="joinRoomId" placeholder="DIGITE O CÓDIGO" maxlength="10" style="margin-bottom: 15px;">
+                <br>
+                <button class="btn" onclick="joinRoom()">🎯 Entrar no Jogo</button>
             </div>
 
-            <button class="btn" id="startGameBtn" onclick="startGame()" style="display: none;" disabled>
-                ⚡ Iniciar Jogo (mínimo 1 jogador)
+            <button class="btn pulse" id="startGameBtn" onclick="startGame()" style="display: none; margin-top: 30px;" disabled>
+                ⚡ INICIAR JOGO
             </button>
         </div>
 
@@ -244,10 +395,10 @@
         
         <div id="ui" style="display: none;">
             <div class="player-info" id="playerInfo"></div>
-            <div id="score">Pontuação: 0</div>
+            <div id="score">⭐ 0</div>
         </div>
         
-        <div id="controls">
+        <div id="controls" style="display: none;">
             🎮 Seus Controles: <strong id="controlDisplay"></strong>
         </div>
     </div>
@@ -255,6 +406,23 @@
     <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
     
     <script>
+        // ============ CRIAÇÃO DE ESTRELAS DE FUNDO ============
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 3 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        createStars();
+
         // ============ CONFIGURAÇÕES ============
         const CANVAS_WIDTH = 1000;
         const CANVAS_HEIGHT = 600;
@@ -337,6 +505,8 @@
                 this.size = 15 + Math.random() * 25;
                 this.radius = this.size;
                 this.speed = 1 + Math.random() * 3;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.05;
                 
                 if (Math.random() < 0.5) {
                     this.x = Math.random() * CANVAS_WIDTH;
@@ -352,11 +522,22 @@
                     }
                     this.y = Math.random() * CANVAS_HEIGHT;
                 }
+                
+                this.vertices = [];
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const variance = 0.6 + Math.random() * 0.8;
+                    this.vertices.push({
+                        x: Math.cos(angle) * this.radius * variance,
+                        y: Math.sin(angle) * this.radius * variance
+                    });
+                }
             }
 
             update() {
                 this.x += Math.cos(this.angle) * this.speed;
                 this.y += Math.sin(this.angle) * this.speed;
+                this.rotation += this.rotationSpeed;
             }
 
             isOffScreen() {
@@ -375,11 +556,13 @@
                 this.speed = 2;
                 this.angle = Math.random() * Math.PI * 2;
                 this.type = Math.random() < 0.5 ? 'heal' : 'upgrade';
+                this.pulsePhase = 0;
             }
 
             update() {
                 this.x += Math.cos(this.angle) * this.speed;
                 this.y += Math.sin(this.angle) * this.speed;
+                this.pulsePhase += 0.1;
             }
 
             isOffScreen() {
@@ -396,16 +579,19 @@
                 this.vx = vx;
                 this.vy = vy;
                 this.radius = 3;
+                this.trail = [];
             }
 
             update() {
+                this.trail.push({x: this.x, y: this.y});
+                if (this.trail.length > 5) this.trail.shift();
                 this.x += this.vx;
                 this.y += this.vy;
             }
 
             isOffScreen() {
-                return this.x < 0 || this.x > CANVAS_WIDTH || 
-                       this.y < 0 || this.y > CANVAS_HEIGHT;
+                return this.x < -50 || this.x > CANVAS_WIDTH + 50 || 
+                       this.y < -50 || this.y > CANVAS_HEIGHT + 50;
             }
         }
 
@@ -423,70 +609,93 @@
             document.getElementById('joinRoom').style.display = 'none';
             document.getElementById('startGameBtn').style.display = 'inline-block';
             
-            // Criador é o host
             myPlayerNumber = 1;
-            addPlayer(myId, myPlayerNumber);
+            addPlayer(myId || 'host', myPlayerNumber);
         }
 
         function showJoinRoom() {
             document.getElementById('joinRoom').style.display = 'block';
             document.getElementById('roomInfo').style.display = 'none';
+            document.getElementById('startGameBtn').style.display = 'none';
         }
 
         function joinRoom() {
             const inputRoomId = document.getElementById('joinRoomId').value.trim().toUpperCase();
-            if (!inputRoomId) return alert('Digite o ID da sala!');
+            if (!inputRoomId) {
+                alert('❌ Digite o código da sala!');
+                return;
+            }
             
             roomId = inputRoomId;
-            initializePeer('player-' + inputRoomId);
+            initializePeer('player-' + inputRoomId + '-' + Math.random().toString(36).substr(2, 4));
             
             document.getElementById('roomId').textContent = roomId;
             document.getElementById('roomInfo').style.display = 'block';
             document.getElementById('joinRoom').style.display = 'none';
             document.getElementById('startGameBtn').style.display = 'none';
+            
+            // Conectar ao host após inicialização
+            setTimeout(() => {
+                connectToHost(roomId);
+            }, 1000);
         }
 
         function initializePeer(id) {
-            if (peer) peer.destroy();
+            if (peer) {
+                peer.destroy();
+                connections = [];
+                players = {};
+            }
             
             peer = new Peer(id, {
                 host: '0.peerjs.com',
                 port: 443,
                 secure: true,
-                debug: 1
+                debug: 0
             });
             
             peer.on('open', (id) => {
                 myId = id;
-                console.log('Meu ID:', myId);
+                console.log('✅ Conectado! Meu ID:', myId);
+                
+                if (!players[myId]) {
+                    addPlayer(myId, myPlayerNumber || 1);
+                }
                 updatePlayerStatus();
             });
             
             peer.on('connection', (conn) => {
-                console.log('Nova conexão recebida:', conn.peer);
+                console.log('🔗 Nova conexão recebida:', conn.peer);
                 setupConnection(conn);
             });
             
             peer.on('error', (err) => {
-                console.error('Erro PeerJS:', err);
-                alert('Erro de conexão. Tente novamente.');
+                console.error('❌ Erro PeerJS:', err);
+                if (err.type === 'unavailable-id') {
+                    alert('❌ Esta sala já existe! Tente entrar como jogador.');
+                }
             });
         }
 
         function setupConnection(conn) {
+            // Remover conexão duplicada
+            connections = connections.filter(c => c.peer !== conn.peer);
             connections.push(conn);
             
             conn.on('open', () => {
-                console.log('Conexão estabelecida com:', conn.peer);
+                console.log('✅ Conexão estabelecida com:', conn.peer);
                 updatePlayerStatus();
                 
                 // Se sou o host, atribuo número ao novo jogador
                 if (myPlayerNumber === 1) {
                     const playerNumber = Object.keys(players).length + 1;
-                    conn.send({
-                        type: 'assignNumber',
-                        number: playerNumber
-                    });
+                    if (playerNumber <= 4) {
+                        conn.send({
+                            type: 'assignNumber',
+                            number: playerNumber
+                        });
+                        addPlayer(conn.peer, playerNumber);
+                    }
                 }
             });
             
@@ -495,14 +704,19 @@
             });
             
             conn.on('close', () => {
-                console.log('Conexão fechada:', conn.peer);
+                console.log('🔌 Conexão fechada:', conn.peer);
                 removePlayer(conn.peer);
                 connections = connections.filter(c => c.peer !== conn.peer);
                 updatePlayerStatus();
             });
+            
+            conn.on('error', (err) => {
+                console.error('Erro na conexão:', err);
+            });
         }
 
         function connectToHost(hostId) {
+            console.log('🔗 Tentando conectar ao host:', hostId);
             const conn = peer.connect(hostId, {
                 reliable: true
             });
@@ -512,7 +726,11 @@
         function broadcast(data) {
             connections.forEach(conn => {
                 if (conn.open) {
-                    conn.send(data);
+                    try {
+                        conn.send(data);
+                    } catch(e) {
+                        console.error('Erro ao enviar:', e);
+                    }
                 }
             });
         }
@@ -521,7 +739,14 @@
             switch(data.type) {
                 case 'assignNumber':
                     myPlayerNumber = data.number;
-                    addPlayer(myId, myPlayerNumber);
+                    if (!players[myId]) {
+                        addPlayer(myId, myPlayerNumber);
+                    } else {
+                        players[myId].number = myPlayerNumber;
+                    }
+                    myControls = controlSchemes[myPlayerNumber - 1];
+                    document.getElementById('controlDisplay').textContent = myControls.desc;
+                    console.log('🎮 Sou o Jogador', myPlayerNumber, 'Controles:', myControls.desc);
                     break;
                     
                 case 'playerUpdate':
@@ -540,12 +765,38 @@
                     }
                     break;
                     
+                case 'gameStart':
+                    gameRunning = true;
+                    document.getElementById('menu').style.display = 'none';
+                    document.getElementById('gameCanvas').style.display = 'block';
+                    document.getElementById('ui').style.display = 'flex';
+                    document.getElementById('controls').style.display = 'block';
+                    
+                    canvas = document.getElementById('gameCanvas');
+                    ctx = canvas.getContext('2d');
+                    canvas.width = CANVAS_WIDTH;
+                    canvas.height = CANVAS_HEIGHT;
+                    
+                    if (!window.gameLoopStarted) {
+                        window.gameLoopStarted = true;
+                        gameLoop();
+                    }
+                    break;
+                    
                 case 'gameState':
-                    asteroids = data.asteroids;
-                    specialAsteroids = data.specialAsteroids;
-                    bullets = data.bullets;
-                    score = data.score;
-                    Object.assign(players, data.players);
+                    asteroids = data.asteroids || [];
+                    specialAsteroids = data.specialAsteroids || [];
+                    bullets = data.bullets || [];
+                    score = data.score || 0;
+                    if (data.players) {
+                        Object.keys(data.players).forEach(id => {
+                            if (!players[id]) {
+                                players[id] = data.players[id];
+                            } else {
+                                Object.assign(players[id], data.players[id]);
+                            }
+                        });
+                    }
                     break;
                     
                 case 'asteroidDestroyed':
@@ -566,7 +817,7 @@
         }
 
         function addPlayer(id, number) {
-            const colors = ['#00ff00', '#ff0000', '#0088ff', '#ff8800'];
+            const colors = ['#00ff88', '#ff4444', '#4488ff', '#ffaa00'];
             players[id] = new Player(id, number, colors[number - 1] || '#ffffff');
             
             if (id === myId) {
@@ -584,25 +835,34 @@
 
         function updatePlayerStatus() {
             const statusDiv = document.getElementById('playerStatus');
-            let html = '<p style="margin-top: 15px;"><strong>Jogadores Conectados:</strong></p>';
+            let html = '<p style="font-size: 16px; margin-bottom: 10px;"><strong>👥 Jogadores Conectados:</strong></p>';
             
             Object.values(players).forEach(player => {
                 const isMe = player.id === myId;
-                html += `<span class="status connected">${isMe ? '🎮 Você' : '👤 Jogador ' + player.number}</span>`;
+                html += `<span class="status connected">${isMe ? '🎮 Você (J' + player.number + ')' : '👤 Jogador ' + player.number}</span>`;
             });
             
             statusDiv.innerHTML = html;
             
-            // Atualizar botão iniciar
             const startBtn = document.getElementById('startGameBtn');
             if (myPlayerNumber === 1 && startBtn.style.display !== 'none') {
-                startBtn.disabled = Object.keys(players).length < 1;
+                const playerCount = Object.keys(players).length;
+                startBtn.disabled = playerCount < 1;
+                startBtn.textContent = playerCount > 1 ? 
+                    `⚡ INICIAR JOGO (${playerCount} jogadores)` : 
+                    '⚡ INICIAR JOGO (Solo)';
             }
         }
 
         function copyRoomId() {
             navigator.clipboard.writeText(roomId).then(() => {
-                alert('ID da sala copiado!');
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = '✅ Copiado!';
+                setTimeout(() => {
+                    btn.textContent = '📋 Copiar';
+                }, 2000);
+            }).catch(() => {
+                alert('Código da sala: ' + roomId);
             });
         }
 
@@ -612,7 +872,11 @@
             
             gameRunning = true;
             
-            // Inicializar asteroides
+            asteroids = [];
+            specialAsteroids = [];
+            bullets = [];
+            score = 0;
+            
             for (let i = 0; i < 5; i++) {
                 asteroids.push(new Asteroid(i));
             }
@@ -627,21 +891,23 @@
             canvas.width = CANVAS_WIDTH;
             canvas.height = CANVAS_HEIGHT;
             
-            // Broadcast início do jogo
             broadcast({
-                type: 'gameStart',
-                players: players,
-                asteroids: asteroids
+                type: 'gameStart'
             });
             
-            gameLoop();
-            setInterval(updateGame, 1000 / 30); // 30 FPS
+            if (!window.gameLoopStarted) {
+                window.gameLoopStarted = true;
+                gameLoop();
+            }
+            
+            if (!window.updateInterval) {
+                window.updateInterval = setInterval(updateGame, 1000 / 30);
+            }
         }
 
         function updateGame() {
             if (!gameRunning || myPlayerNumber !== 1) return;
             
-            // Atualizar asteroides
             asteroids.forEach(asteroid => asteroid.update());
             specialAsteroids.forEach(special => special.update());
             bullets.forEach(bullet => bullet.update());
@@ -674,7 +940,6 @@
                         const special = specialAsteroids[j];
                         bullets.splice(i, 1);
                         
-                        // Encontrar jogador mais próximo
                         let closestPlayer = null;
                         let minDist = Infinity;
                         Object.values(players).forEach(player => {
@@ -800,48 +1065,67 @@
 
         // ============ RENDERIZAÇÃO ============
         function gameLoop() {
-            if (!gameRunning || !ctx) return;
+            if (!gameRunning || !ctx) {
+                requestAnimationFrame(gameLoop);
+                return;
+            }
             
             ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
             
-            // Fundo estrelado
-            for (let i = 0; i < 30; i++) {
-                const x = (i * 173.5) % CANVAS_WIDTH;
-                const y = (i * 91.3) % CANVAS_HEIGHT;
+            // Fundo estrelado animado
+            for (let i = 0; i < 50; i++) {
+                const x = (i * 137.5 + Date.now() * 0.01) % CANVAS_WIDTH;
+                const y = (i * 97.3) % CANVAS_HEIGHT;
                 ctx.fillStyle = '#ffffff';
-                ctx.globalAlpha = 0.3 + Math.sin(Date.now() * 0.001 + i) * 0.2;
+                ctx.globalAlpha = 0.2 + Math.sin(Date.now() * 0.002 + i) * 0.2;
                 ctx.fillRect(x, y, 2, 2);
             }
             ctx.globalAlpha = 1;
             
             // Desenhar asteroides
             asteroids.forEach(asteroid => {
+                ctx.save();
+                ctx.translate(asteroid.x, asteroid.y);
+                ctx.rotate(asteroid.rotation);
+                
                 ctx.fillStyle = '#8B4513';
                 ctx.strokeStyle = '#A0522D';
                 ctx.lineWidth = 2;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ff6600';
+                
                 ctx.beginPath();
-                for (let i = 0; i < 8; i++) {
-                    const angle = (i / 8) * Math.PI * 2;
-                    const v = 0.7 + 0.3;
-                    const x = asteroid.x + Math.cos(angle) * asteroid.radius * v;
-                    const y = asteroid.y + Math.sin(angle) * asteroid.radius * v;
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
+                ctx.moveTo(asteroid.vertices[0].x, asteroid.vertices[0].y);
+                for (let i = 1; i < asteroid.vertices.length; i++) {
+                    ctx.lineTo(asteroid.vertices[i].x, asteroid.vertices[i].y);
                 }
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
+                
+                ctx.restore();
             });
             
             // Desenhar asteroides especiais
             specialAsteroids.forEach(special => {
                 ctx.save();
                 ctx.translate(special.x, special.y);
-                const pulse = Math.sin(Date.now() * 0.01) * 0.3 + 1;
+                const pulse = Math.sin(special.pulsePhase) * 0.3 + 1;
                 ctx.scale(pulse, pulse);
-                ctx.shadowBlur = 20;
+                
+                ctx.shadowBlur = 25;
                 ctx.shadowColor = special.type === 'heal' ? '#00ff00' : '#ffff00';
-                ctx.fillStyle = special.type === 'heal' ? '#00ff00' : '#ffff00';
+                
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 20);
+                if (special.type === 'heal') {
+                    gradient.addColorStop(0, '#00ff00');
+                    gradient.addColorStop(1, '#006600');
+                } else {
+                    gradient.addColorStop(0, '#ffff00');
+                    gradient.addColorStop(1, '#666600');
+                }
+                ctx.fillStyle = gradient;
+                
                 ctx.beginPath();
                 for (let i = 0; i < 5; i++) {
                     const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
@@ -852,20 +1136,43 @@
                 }
                 ctx.closePath();
                 ctx.fill();
+                
                 ctx.fillStyle = '#000';
-                ctx.font = '15px Arial';
+                ctx.font = 'bold 16px Arial';
                 ctx.textAlign = 'center';
-                ctx.fillText(special.type === 'heal' ? '❤️' : '⬆️', 0, 5);
+                ctx.textBaseline = 'middle';
+                ctx.fillText(special.type === 'heal' ? '❤️' : '⬆️', 0, 0);
+                
                 ctx.restore();
             });
             
-            // Desenhar balas
+            // Desenhar balas com rastro
             bullets.forEach(bullet => {
-                ctx.fillStyle = '#ffffff';
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = '#ffffff';
+                // Rastro
+                if (bullet.trail.length > 1) {
+                    ctx.strokeStyle = '#ffff00';
+                    ctx.lineWidth = 2;
+                    ctx.globalAlpha = 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(bullet.trail[0].x, bullet.trail[0].y);
+                    for (let i = 1; i < bullet.trail.length; i++) {
+                        ctx.lineTo(bullet.trail[i].x, bullet.trail[i].y);
+                    }
+                    ctx.lineTo(bullet.x, bullet.y);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+                
+                // Bala
+                const gradient = ctx.createRadialGradient(bullet.x, bullet.y, 0, bullet.x, bullet.y, 5);
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.5, '#ffff00');
+                gradient.addColorStop(1, '#ff8800');
+                ctx.fillStyle = gradient;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ffff00';
                 ctx.beginPath();
-                ctx.arc(bullet.x, bullet.y, 3, 0, Math.PI * 2);
+                ctx.arc(bullet.x, bullet.y, bullet.radius + 1, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.shadowBlur = 0;
             });
@@ -877,25 +1184,46 @@
                 ctx.save();
                 ctx.translate(player.x, player.y);
                 
-                ctx.fillStyle = player.color;
-                ctx.shadowBlur = 15;
+                // Sombra
+                ctx.shadowBlur = 20;
                 ctx.shadowColor = player.color;
                 
+                // Corpo da nave
+                const gradient = ctx.createLinearGradient(0, -20, 0, 15);
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.3, player.color);
+                gradient.addColorStop(1, '#000000');
+                ctx.fillStyle = gradient;
+                
                 ctx.beginPath();
-                ctx.moveTo(0, -20);
-                ctx.lineTo(-15, 15);
-                ctx.lineTo(15, 15);
+                ctx.moveTo(0, -22);
+                ctx.lineTo(-18, 18);
+                ctx.lineTo(18, 18);
                 ctx.closePath();
                 ctx.fill();
                 
+                // Cockpit
                 ctx.fillStyle = '#ffffff';
-                ctx.shadowBlur = 0;
-                ctx.fillRect(-5, -5, 10, 20);
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(0, -5, 6, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
                 
+                // Asas
+                ctx.fillStyle = player.color;
+                ctx.shadowBlur = 0;
+                ctx.fillRect(-22, 10, 8, 4);
+                ctx.fillRect(14, 10, 8, 4);
+                
+                // Indicador de nível
                 if (player.weaponLevel > 1) {
                     ctx.fillStyle = '#ffff00';
-                    ctx.font = '10px Arial';
-                    ctx.fillText('Lv' + player.weaponLevel, -8, -25);
+                    ctx.font = 'bold 12px Orbitron, Arial';
+                    ctx.textAlign = 'center';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#ffff00';
+                    ctx.fillText('⚡' + player.weaponLevel, 0, -28);
                 }
                 
                 ctx.restore();
@@ -903,14 +1231,25 @@
                 // Indicador "VOCÊ"
                 if (player.id === myId) {
                     ctx.fillStyle = '#00ff00';
-                    ctx.font = 'bold 14px Arial';
+                    ctx.font = 'bold 16px Orbitron, Arial';
                     ctx.textAlign = 'center';
-                    ctx.fillText('VOCÊ', player.x, player.y - 40);
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#00ff00';
+                    ctx.fillText('👆 VOCÊ', player.x, player.y - 45);
                 }
                 
-                // Vidas
+                // Vidas com animação
                 for (let i = 0; i < player.lives; i++) {
-                    ctx.fillText('❤️', player.x - 20 + i * 20, player.y - 30);
+                    const heartX = player.x - 25 + i * 22;
+                    const heartY = player.y - 40;
+                    const scale = 1 + Math.sin(Date.now() * 0.005 + i) * 0.1;
+                    ctx.save();
+                    ctx.translate(heartX, heartY);
+                    ctx.scale(scale, scale);
+                    ctx.font = '20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('❤️', 0, 0);
+                    ctx.restore();
                 }
             });
             
@@ -925,37 +1264,44 @@
             Object.values(players).forEach(player => {
                 const isMe = player.id === myId;
                 playerInfoDiv.innerHTML += `
-                    <div class="player-stat" style="${isMe ? 'border-color: #00ff00;' : ''}">
-                        <strong style="color: ${player.color}">J${player.number}${isMe ? ' 🎮' : ''}</strong>
+                    <div class="player-stat ${isMe ? 'active' : ''}">
+                        <strong style="color: ${player.color}; font-size: 16px;">
+                            ${isMe ? '⭐ ' : ''}J${player.number}
+                        </strong>
                         <div class="hearts">${'❤️'.repeat(player.lives)}${'🖤'.repeat(player.maxLives - player.lives)}</div>
-                        <div class="weapon-upgrade">Nv.${player.weaponLevel}</div>
+                        <div class="weapon-upgrade">⚡ Nv.${player.weaponLevel}</div>
+                        <small style="color: ${player.alive ? '#00ff00' : '#ff0000'}; font-size: 11px;">
+                            ${player.alive ? 'VIVO' : 'MORTO'}
+                        </small>
                     </div>
                 `;
             });
             
-            document.getElementById('score').textContent = `Pontuação: ${score}`;
+            document.getElementById('score').textContent = `⭐ ${score}`;
         }
 
-        // ============ CONTROLES ============
+        // ============ CONTROLES (CORRIGIDO!) ============
         document.addEventListener('keydown', (e) => {
             if (!gameRunning || !myControls) return;
             
-            if ([myControls.up, myControls.down, myControls.left, myControls.right].includes(e.code)) {
-                e.preventDefault();
-                keys[e.code] = true;
-            }
+            const controlKeys = [myControls.up, myControls.down, myControls.left, myControls.right, myControls.shoot];
             
-            if (e.code === myControls.shoot) {
+            if (controlKeys.includes(e.code)) {
                 e.preventDefault();
-                if (players[myId] && players[myId].alive) {
-                    createBullets(myId, players[myId].weaponLevel);
-                    
-                    // Broadcast do tiro
-                    broadcast({
-                        type: 'shoot',
-                        playerId: myId,
-                        weaponLevel: players[myId].weaponLevel
-                    });
+                e.stopPropagation();
+                
+                if (e.code === myControls.shoot) {
+                    if (players[myId] && players[myId].alive) {
+                        createBullets(myId, players[myId].weaponLevel);
+                        
+                        broadcast({
+                            type: 'shoot',
+                            playerId: myId,
+                            weaponLevel: players[myId].weaponLevel
+                        });
+                    }
+                } else {
+                    keys[e.code] = true;
                 }
             }
         });
@@ -963,24 +1309,40 @@
         document.addEventListener('keyup', (e) => {
             if (!gameRunning || !myControls) return;
             
-            if ([myControls.up, myControls.down, myControls.left, myControls.right].includes(e.code)) {
+            const controlKeys = [myControls.up, myControls.down, myControls.left, myControls.right];
+            
+            if (controlKeys.includes(e.code)) {
                 e.preventDefault();
+                e.stopPropagation();
                 keys[e.code] = false;
             }
         });
 
-        // Atualizar movimento local e enviar
+        // Atualizar movimento local e enviar (CORRIGIDO!)
         setInterval(() => {
             if (!gameRunning || !myControls || !players[myId] || !players[myId].alive) return;
             
             const player = players[myId];
             let moved = false;
             
-            if (keys[myControls.up]) { player.y -= PLAYER_SPEED; moved = true; }
-            if (keys[myControls.down]) { player.y += PLAYER_SPEED; moved = true; }
-            if (keys[myControls.left]) { player.x -= PLAYER_SPEED; moved = true; }
-            if (keys[myControls.right]) { player.x += PLAYER_SPEED; moved = true; }
+            if (keys[myControls.up]) { 
+                player.y -= PLAYER_SPEED; 
+                moved = true; 
+            }
+            if (keys[myControls.down]) { 
+                player.y += PLAYER_SPEED; 
+                moved = true; 
+            }
+            if (keys[myControls.left]) { 
+                player.x -= PLAYER_SPEED; 
+                moved = true; 
+            }
+            if (keys[myControls.right]) { 
+                player.x += PLAYER_SPEED; 
+                moved = true; 
+            }
             
+            // Limites da tela
             player.x = Math.max(20, Math.min(CANVAS_WIDTH - 20, player.x));
             player.y = Math.max(20, Math.min(CANVAS_HEIGHT - 20, player.y));
             
@@ -995,6 +1357,13 @@
                 });
             }
         }, 1000 / 60);
+
+        console.log('🚀 AstroShield P2P carregado!');
+        console.log('📋 Controles disponíveis:');
+        console.log('  Jogador 1: WASD + Espaço');
+        console.log('  Jogador 2: Setas + Enter');
+        console.log('  Jogador 3: IJKL + O');
+        console.log('  Jogador 4: Numpad 8456 + 0');
     </script>
 </body>
 </html>
