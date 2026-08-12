@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstroShield P2P - Multiplayer Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+        }
+
+        #gameContainer {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        canvas {
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            background: #000011;
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+        }
+
+        #menu {
+            text-align: center;
+            padding: 40px;
+            color: #00ffff;
+        }
+
+        #menu h1 {
+            font-size: 48px;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+
+        #menu h2 {
+            color: #ffff00;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: #00ffff;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: #00cccc;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #roomInfo {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 1px solid #00ffff;
+        }
+
+        #roomId {
+            font-size: 24px;
+            color: #ffff00;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        input {
+            padding: 10px 20px;
+            font-size: 18px;
+            border-radius: 25px;
+            border: 2px solid #00ffff;
+            background: rgba(0, 0, 0, 0.5);
+            color: #00ffff;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ffff00;
+        }
+
+        #ui {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            color: #00ffff;
+            font-size: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .player-info {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .player-stat {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00ffff;
+            border-radius: 10px;
+            padding: 10px;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .hearts {
+            color: #ff0000;
+            font-size: 20px;
+        }
+
+        .weapon-upgrade {
+            color: #ffff00;
+            font-size: 12px;
+        }
+
+        #score {
+            font-size: 24px;
+            color: #ffff00;
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+        }
+
+        #controls {
+            color: #00ffff;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status {
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .connected {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+            border: 1px solid #00ff00;
+        }
+
+        .disconnected {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff0000;
+            border: 1px solid #ff0000;
+        }
+
+        .copy-btn {
+            background: #ffff00;
+            color: #000;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #ffcc00;
+        }
+
+        @media (max-width: 768px) {
+            #menu h1 {
+                font-size: 32px;
+            }
+            canvas {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="menu">
+            <h1>🚀 AstroShield P2P</h1>
+            <h2>Multiplayer Online sem Servidor</h2>
+            
+            <button class="btn" onclick="createRoom()">🎮 Criar Sala</button>
+            <button class="btn" onclick="showJoinRoom()">🔗 Entrar em Sala</button>
+            
+            <div id="roomInfo" style="display: none;">
+                <p>Sua Sala: <span id="roomId"></span></p>
+                <button class="copy-btn" onclick="copyRoomId()">📋 Copiar ID</button>
+                <p style="margin-top: 10px; font-size: 14px;">Compartilhe este ID com seus amigos!</p>
+                <div id="playerStatus"></div>
+            </div>
+
+            <div id="joinRoom" style="display: none;">
+                <div class="input-group">
+                    <input type="text" id="joinRoomId" placeholder="ID da Sala" maxlength="20">
+                    <button class="btn" onclick="joinRoom()">Entrar</button>
+                </div>
+            </div>
+
+            <button class="btn" id="startGameBtn" onclick="startGame()" style="display: none;" disabled>
+                ⚡ Iniciar Jogo (mínimo 1 jogador)
+            </button>
+        </div>
+
+        <canvas id="gameCanvas" style="display: none;"></canvas>
+        
+        <div id="ui" style="display: none;">
+            <div class="player-info" id="playerInfo"></div>
+            <div id="score">Pontuação: 0</div>
+        </div>
+        
+        <div id="controls">
+            🎮 Seus Controles: <strong id="controlDisplay"></strong>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    
+    <script>
+        // ============ CONFIGURAÇÕES ============
+        const CANVAS_WIDTH = 1000;
+        const CANVAS_HEIGHT = 600;
+        const PLAYER_SPEED = 5;
+        
+        // ============ VARIÁVEIS GLOBAIS ============
+        let peer = null;
+        let connections = [];
+        let myId = null;
+        let roomId = null;
+        let players = {};
+        let asteroids = [];
+        let specialAsteroids = [];
+        let bullets = [];
+        let score = 0;
+        let gameRunning = false;
+        let myPlayerNumber = 0;
+        let keys = {};
+        let canvas, ctx;
+        
+        // Controles para cada slot
+        const controlSchemes = [
+            { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', shoot: 'Space', desc: 'WASD + Espaço' },
+            { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', shoot: 'Enter', desc: 'Setas + Enter' },
+            { up: 'KeyI', down: 'KeyK', left: 'KeyJ', right: 'KeyL', shoot: 'KeyO', desc: 'IJKL + O' },
+            { up: 'Numpad8', down: 'Numpad5', left: 'Numpad4', right: 'Numpad6', shoot: 'Numpad0', desc: 'Numpad 8456 + 0' }
+        ];
+        
+        let myControls = null;
+
+        // ============ CLASSES ============
+        class Player {
+            constructor(id, number, color) {
+                this.id = id;
+                this.number = number;
+                this.x = 200 + (number - 1) * 200;
+                this.y = 500;
+                this.lives = 3;
+                this.maxLives = 3;
+                this.weaponLevel = 1;
+                this.alive = true;
+                this.color = color;
+                this.width = 40;
+                this.height = 40;
+                this.shootCooldown = 0;
+                this.shootDelay = 20;
+            }
+
+            takeDamage() {
+                if (!this.alive) return;
+                this.lives--;
+                if (this.weaponLevel > 1) this.weaponLevel--;
+                if (this.lives <= 0) {
+                    this.alive = false;
+                    this.lives = 0;
+                }
+            }
+
+            heal() {
+                if (this.lives < this.maxLives) {
+                    this.lives++;
+                    return true;
+                }
+                return false;
+            }
+
+            upgradeWeapon() {
+                if (this.weaponLevel < 5) {
+                    this.weaponLevel++;
+                    if (this.weaponLevel >= 3) this.shootDelay = Math.max(10, this.shootDelay - 5);
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        class Asteroid {
+            constructor(id) {
+                this.id = id;
+                this.size = 15 + Math.random() * 25;
+                this.radius = this.size;
+                this.speed = 1 + Math.random() * 3;
+                
+                if (Math.random() < 0.5) {
+                    this.x = Math.random() * CANVAS_WIDTH;
+                    this.y = -50;
+                    this.angle = Math.random() * Math.PI * 0.5 + Math.PI * 0.25;
+                } else {
+                    if (Math.random() < 0.5) {
+                        this.x = -50;
+                        this.angle = Math.random() * Math.PI * 0.5 - Math.PI * 0.25;
+                    } else {
+                        this.x = CANVAS_WIDTH + 50;
+                        this.angle = Math.random() * Math.PI * 0.5 + Math.PI * 0.75;
+                    }
+                    this.y = Math.random() * CANVAS_HEIGHT;
+                }
+            }
+
+            update() {
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+            }
+
+            isOffScreen() {
+                return this.x < -100 || this.x > CANVAS_WIDTH + 100 || 
+                       this.y < -100 || this.y > CANVAS_HEIGHT + 100;
+            }
+        }
+
+        class SpecialAsteroid {
+            constructor(id) {
+                this.id = id;
+                this.x = Math.random() * CANVAS_WIDTH;
+                this.y = -50;
+                this.size = 25;
+                this.radius = 25;
+                this.speed = 2;
+                this.angle = Math.random() * Math.PI * 2;
+                this.type = Math.random() < 0.5 ? 'heal' : 'upgrade';
+            }
+
+            update() {
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+            }
+
+            isOffScreen() {
+                return this.x < -100 || this.x > CANVAS_WIDTH + 100 || 
+                       this.y < -100 || this.y > CANVAS_HEIGHT + 100;
+            }
+        }
+
+        class Bullet {
+            constructor(id, x, y, vx, vy) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.radius = 3;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+
+            isOffScreen() {
+                return this.x < 0 || this.x > CANVAS_WIDTH || 
+                       this.y < 0 || this.y > CANVAS_HEIGHT;
+            }
+        }
+
+        // ============ PEERJS ============
+        function generateRoomId() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        function createRoom() {
+            roomId = generateRoomId();
+            initializePeer(roomId);
+            
+            document.getElementById('roomId').textContent = roomId;
+            document.getElementById('roomInfo').style.display = 'block';
+            document.getElementById('joinRoom').style.display = 'none';
+            document.getElementById('startGameBtn').style.display = 'inline-block';
+            
+            // Criador é o host
+            myPlayerNumber = 1;
+            addPlayer(myId, myPlayerNumber);
+        }
+
+        function showJoinRoom() {
+            document.getElementById('joinRoom').style.display = 'block';
+            document.getElementById('roomInfo').style.display = 'none';
+        }
+
+        function joinRoom() {
+            const inputRoomId = document.getElementById('joinRoomId').value.trim().toUpperCase();
+            if (!inputRoomId) return alert('Digite o ID da sala!');
+            
+            roomId = inputRoomId;
+            initializePeer('player-' + inputRoomId);
+            
+            document.getElementById('roomId').textContent = roomId;
+            document.getElementById('roomInfo').style.display = 'block';
+            document.getElementById('joinRoom').style.display = 'none';
+            document.getElementById('startGameBtn').style.display = 'none';
+        }
+
+        function initializePeer(id) {
+            if (peer) peer.destroy();
+            
+            peer = new Peer(id, {
+                host: '0.peerjs.com',
+                port: 443,
+                secure: true,
+                debug: 1
+            });
+            
+            peer.on('open', (id) => {
+                myId = id;
+                console.log('Meu ID:', myId);
+                updatePlayerStatus();
+            });
+            
+            peer.on('connection', (conn) => {
+                console.log('Nova conexão recebida:', conn.peer);
+                setupConnection(conn);
+            });
+            
+            peer.on('error', (err) => {
+                console.error('Erro PeerJS:', err);
+                alert('Erro de conexão. Tente novamente.');
+            });
+        }
+
+        function setupConnection(conn) {
+            connections.push(conn);
+            
+            conn.on('open', () => {
+                console.log('Conexão estabelecida com:', conn.peer);
+                updatePlayerStatus();
+                
+                // Se sou o host, atribuo número ao novo jogador
+                if (myPlayerNumber === 1) {
+                    const playerNumber = Object.keys(players).length + 1;
+                    conn.send({
+                        type: 'assignNumber',
+                        number: playerNumber
+                    });
+                }
+            });
+            
+            conn.on('data', (data) => {
+                handleMessage(conn.peer, data);
+            });
+            
+            conn.on('close', () => {
+                console.log('Conexão fechada:', conn.peer);
+                removePlayer(conn.peer);
+                connections = connections.filter(c => c.peer !== conn.peer);
+                updatePlayerStatus();
+            });
+        }
+
+        function connectToHost(hostId) {
+            const conn = peer.connect(hostId, {
+                reliable: true
+            });
+            setupConnection(conn);
+        }
+
+        function broadcast(data) {
+            connections.forEach(conn => {
+                if (conn.open) {
+                    conn.send(data);
+                }
+            });
+        }
+
+        function handleMessage(peerId, data) {
+            switch(data.type) {
+                case 'assignNumber':
+                    myPlayerNumber = data.number;
+                    addPlayer(myId, myPlayerNumber);
+                    break;
+                    
+                case 'playerUpdate':
+                    if (players[peerId]) {
+                        players[peerId].x = data.x;
+                        players[peerId].y = data.y;
+                        players[peerId].lives = data.lives;
+                        players[peerId].weaponLevel = data.weaponLevel;
+                        players[peerId].alive = data.alive;
+                    }
+                    break;
+                    
+                case 'shoot':
+                    if (players[peerId]) {
+                        createBullets(peerId, data.weaponLevel);
+                    }
+                    break;
+                    
+                case 'gameState':
+                    asteroids = data.asteroids;
+                    specialAsteroids = data.specialAsteroids;
+                    bullets = data.bullets;
+                    score = data.score;
+                    Object.assign(players, data.players);
+                    break;
+                    
+                case 'asteroidDestroyed':
+                    asteroids = asteroids.filter(a => a.id !== data.asteroidId);
+                    specialAsteroids = specialAsteroids.filter(a => a.id !== data.asteroidId);
+                    bullets = bullets.filter(b => b.id !== data.bulletId);
+                    score = data.score;
+                    break;
+                    
+                case 'playerHit':
+                    if (players[data.playerId]) {
+                        players[data.playerId].lives = data.lives;
+                        players[data.playerId].weaponLevel = data.weaponLevel;
+                        players[data.playerId].alive = data.alive;
+                    }
+                    break;
+            }
+        }
+
+        function addPlayer(id, number) {
+            const colors = ['#00ff00', '#ff0000', '#0088ff', '#ff8800'];
+            players[id] = new Player(id, number, colors[number - 1] || '#ffffff');
+            
+            if (id === myId) {
+                myControls = controlSchemes[number - 1];
+                document.getElementById('controlDisplay').textContent = myControls.desc;
+            }
+            
+            updatePlayerStatus();
+        }
+
+        function removePlayer(id) {
+            delete players[id];
+            updatePlayerStatus();
+        }
+
+        function updatePlayerStatus() {
+            const statusDiv = document.getElementById('playerStatus');
+            let html = '<p style="margin-top: 15px;"><strong>Jogadores Conectados:</strong></p>';
+            
+            Object.values(players).forEach(player => {
+                const isMe = player.id === myId;
+                html += `<span class="status connected">${isMe ? '🎮 Você' : '👤 Jogador ' + player.number}</span>`;
+            });
+            
+            statusDiv.innerHTML = html;
+            
+            // Atualizar botão iniciar
+            const startBtn = document.getElementById('startGameBtn');
+            if (myPlayerNumber === 1 && startBtn.style.display !== 'none') {
+                startBtn.disabled = Object.keys(players).length < 1;
+            }
+        }
+
+        function copyRoomId() {
+            navigator.clipboard.writeText(roomId).then(() => {
+                alert('ID da sala copiado!');
+            });
+        }
+
+        // ============ JOGO ============
+        function startGame() {
+            if (myPlayerNumber !== 1) return;
+            
+            gameRunning = true;
+            
+            // Inicializar asteroides
+            for (let i = 0; i < 5; i++) {
+                asteroids.push(new Asteroid(i));
+            }
+            
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('ui').style.display = 'flex';
+            document.getElementById('controls').style.display = 'block';
+            
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            canvas.width = CANVAS_WIDTH;
+            canvas.height = CANVAS_HEIGHT;
+            
+            // Broadcast início do jogo
+            broadcast({
+                type: 'gameStart',
+                players: players,
+                asteroids: asteroids
+            });
+            
+            gameLoop();
+            setInterval(updateGame, 1000 / 30); // 30 FPS
+        }
+
+        function updateGame() {
+            if (!gameRunning || myPlayerNumber !== 1) return;
+            
+            // Atualizar asteroides
+            asteroids.forEach(asteroid => asteroid.update());
+            specialAsteroids.forEach(special => special.update());
+            bullets.forEach(bullet => bullet.update());
+            
+            // Colisões bala-asteroide
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                for (let j = asteroids.length - 1; j >= 0; j--) {
+                    if (checkCollision(bullets[i], asteroids[j])) {
+                        const asteroidId = asteroids[j].id;
+                        const bulletId = bullets[i].id;
+                        asteroids.splice(j, 1);
+                        bullets.splice(i, 1);
+                        score += 10;
+                        
+                        broadcast({
+                            type: 'asteroidDestroyed',
+                            asteroidId: asteroidId,
+                            bulletId: bulletId,
+                            score: score
+                        });
+                        break;
+                    }
+                }
+            }
+            
+            // Colisões bala-asteroide especial
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                for (let j = specialAsteroids.length - 1; j >= 0; j--) {
+                    if (checkCollision(bullets[i], specialAsteroids[j])) {
+                        const special = specialAsteroids[j];
+                        bullets.splice(i, 1);
+                        
+                        // Encontrar jogador mais próximo
+                        let closestPlayer = null;
+                        let minDist = Infinity;
+                        Object.values(players).forEach(player => {
+                            if (player.alive) {
+                                const dist = Math.hypot(special.x - player.x, special.y - player.y);
+                                if (dist < minDist) {
+                                    minDist = dist;
+                                    closestPlayer = player;
+                                }
+                            }
+                        });
+                        
+                        if (closestPlayer) {
+                            if (special.type === 'heal') {
+                                closestPlayer.heal();
+                            } else {
+                                closestPlayer.upgradeWeapon();
+                            }
+                            score += special.type === 'heal' ? 25 : 50;
+                        }
+                        
+                        specialAsteroids.splice(j, 1);
+                        break;
+                    }
+                }
+            }
+            
+            // Colisões asteroide-jogador
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                let hit = false;
+                Object.values(players).forEach(player => {
+                    if (player.alive && checkCollision(asteroids[i], player)) {
+                        player.takeDamage();
+                        hit = true;
+                        
+                        broadcast({
+                            type: 'playerHit',
+                            playerId: player.id,
+                            lives: player.lives,
+                            weaponLevel: player.weaponLevel,
+                            alive: player.alive
+                        });
+                    }
+                });
+                if (hit) asteroids.splice(i, 1);
+            }
+            
+            // Colisões especial-jogador
+            for (let i = specialAsteroids.length - 1; i >= 0; i--) {
+                let hit = false;
+                Object.values(players).forEach(player => {
+                    if (player.alive && checkCollision(specialAsteroids[i], player)) {
+                        const special = specialAsteroids[i];
+                        if (special.type === 'heal') {
+                            player.heal();
+                        } else {
+                            player.upgradeWeapon();
+                        }
+                        hit = true;
+                    }
+                });
+                if (hit) specialAsteroids.splice(i, 1);
+            }
+            
+            // Remover objetos fora da tela
+            asteroids = asteroids.filter(a => !a.isOffScreen());
+            specialAsteroids = specialAsteroids.filter(a => !a.isOffScreen());
+            bullets = bullets.filter(b => !b.isOffScreen());
+            
+            // Spawn de novos asteroides
+            if (Math.random() < 0.02) {
+                asteroids.push(new Asteroid(Date.now() + Math.random()));
+            }
+            if (Math.random() < 0.005) {
+                specialAsteroids.push(new SpecialAsteroid(Date.now() + Math.random()));
+            }
+            
+            // Broadcast estado do jogo
+            broadcast({
+                type: 'gameState',
+                players: players,
+                asteroids: asteroids,
+                specialAsteroids: specialAsteroids,
+                bullets: bullets,
+                score: score
+            });
+        }
+
+        function checkCollision(obj1, obj2) {
+            const dx = obj1.x - obj2.x;
+            const dy = obj1.y - obj2.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            return distance < (obj1.radius || 20) + (obj2.radius || 20);
+        }
+
+        function createBullets(playerId, weaponLevel) {
+            const player = players[playerId];
+            if (!player) return;
+            
+            const newBullets = [];
+            
+            if (weaponLevel === 1) {
+                newBullets.push(new Bullet(Date.now(), player.x, player.y, 0, -10));
+            } else if (weaponLevel === 2) {
+                newBullets.push(new Bullet(Date.now(), player.x - 8, player.y, 0, -10));
+                newBullets.push(new Bullet(Date.now() + 1, player.x + 8, player.y, 0, -10));
+            } else {
+                newBullets.push(new Bullet(Date.now(), player.x, player.y, 0, -10));
+                newBullets.push(new Bullet(Date.now() + 1, player.x - 10, player.y, -2, -10));
+                newBullets.push(new Bullet(Date.now() + 2, player.x + 10, player.y, 2, -10));
+            }
+            
+            bullets.push(...newBullets);
+            
+            if (playerId === myId && myPlayerNumber === 1) {
+                broadcast({
+                    type: 'shoot',
+                    playerId: playerId,
+                    weaponLevel: weaponLevel
+                });
+            }
+        }
+
+        // ============ RENDERIZAÇÃO ============
+        function gameLoop() {
+            if (!gameRunning || !ctx) return;
+            
+            ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            
+            // Fundo estrelado
+            for (let i = 0; i < 30; i++) {
+                const x = (i * 173.5) % CANVAS_WIDTH;
+                const y = (i * 91.3) % CANVAS_HEIGHT;
+                ctx.fillStyle = '#ffffff';
+                ctx.globalAlpha = 0.3 + Math.sin(Date.now() * 0.001 + i) * 0.2;
+                ctx.fillRect(x, y, 2, 2);
+            }
+            ctx.globalAlpha = 1;
+            
+            // Desenhar asteroides
+            asteroids.forEach(asteroid => {
+                ctx.fillStyle = '#8B4513';
+                ctx.strokeStyle = '#A0522D';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const v = 0.7 + 0.3;
+                    const x = asteroid.x + Math.cos(angle) * asteroid.radius * v;
+                    const y = asteroid.y + Math.sin(angle) * asteroid.radius * v;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+            
+            // Desenhar asteroides especiais
+            specialAsteroids.forEach(special => {
+                ctx.save();
+                ctx.translate(special.x, special.y);
+                const pulse = Math.sin(Date.now() * 0.01) * 0.3 + 1;
+                ctx.scale(pulse, pulse);
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = special.type === 'heal' ? '#00ff00' : '#ffff00';
+                ctx.fillStyle = special.type === 'heal' ? '#00ff00' : '#ffff00';
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                    const x = Math.cos(angle) * 15;
+                    const y = Math.sin(angle) * 15;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#000';
+                ctx.font = '15px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(special.type === 'heal' ? '❤️' : '⬆️', 0, 5);
+                ctx.restore();
+            });
+            
+            // Desenhar balas
+            bullets.forEach(bullet => {
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+            
+            // Desenhar jogadores
+            Object.values(players).forEach(player => {
+                if (!player.alive) return;
+                
+                ctx.save();
+                ctx.translate(player.x, player.y);
+                
+                ctx.fillStyle = player.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = player.color;
+                
+                ctx.beginPath();
+                ctx.moveTo(0, -20);
+                ctx.lineTo(-15, 15);
+                ctx.lineTo(15, 15);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowBlur = 0;
+                ctx.fillRect(-5, -5, 10, 20);
+                
+                if (player.weaponLevel > 1) {
+                    ctx.fillStyle = '#ffff00';
+                    ctx.font = '10px Arial';
+                    ctx.fillText('Lv' + player.weaponLevel, -8, -25);
+                }
+                
+                ctx.restore();
+                
+                // Indicador "VOCÊ"
+                if (player.id === myId) {
+                    ctx.fillStyle = '#00ff00';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('VOCÊ', player.x, player.y - 40);
+                }
+                
+                // Vidas
+                for (let i = 0; i < player.lives; i++) {
+                    ctx.fillText('❤️', player.x - 20 + i * 20, player.y - 30);
+                }
+            });
+            
+            updateUI();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateUI() {
+            const playerInfoDiv = document.getElementById('playerInfo');
+            playerInfoDiv.innerHTML = '';
+            
+            Object.values(players).forEach(player => {
+                const isMe = player.id === myId;
+                playerInfoDiv.innerHTML += `
+                    <div class="player-stat" style="${isMe ? 'border-color: #00ff00;' : ''}">
+                        <strong style="color: ${player.color}">J${player.number}${isMe ? ' 🎮' : ''}</strong>
+                        <div class="hearts">${'❤️'.repeat(player.lives)}${'🖤'.repeat(player.maxLives - player.lives)}</div>
+                        <div class="weapon-upgrade">Nv.${player.weaponLevel}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('score').textContent = `Pontuação: ${score}`;
+        }
+
+        // ============ CONTROLES ============
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning || !myControls) return;
+            
+            if ([myControls.up, myControls.down, myControls.left, myControls.right].includes(e.code)) {
+                e.preventDefault();
+                keys[e.code] = true;
+            }
+            
+            if (e.code === myControls.shoot) {
+                e.preventDefault();
+                if (players[myId] && players[myId].alive) {
+                    createBullets(myId, players[myId].weaponLevel);
+                    
+                    // Broadcast do tiro
+                    broadcast({
+                        type: 'shoot',
+                        playerId: myId,
+                        weaponLevel: players[myId].weaponLevel
+                    });
+                }
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (!gameRunning || !myControls) return;
+            
+            if ([myControls.up, myControls.down, myControls.left, myControls.right].includes(e.code)) {
+                e.preventDefault();
+                keys[e.code] = false;
+            }
+        });
+
+        // Atualizar movimento local e enviar
+        setInterval(() => {
+            if (!gameRunning || !myControls || !players[myId] || !players[myId].alive) return;
+            
+            const player = players[myId];
+            let moved = false;
+            
+            if (keys[myControls.up]) { player.y -= PLAYER_SPEED; moved = true; }
+            if (keys[myControls.down]) { player.y += PLAYER_SPEED; moved = true; }
+            if (keys[myControls.left]) { player.x -= PLAYER_SPEED; moved = true; }
+            if (keys[myControls.right]) { player.x += PLAYER_SPEED; moved = true; }
+            
+            player.x = Math.max(20, Math.min(CANVAS_WIDTH - 20, player.x));
+            player.y = Math.max(20, Math.min(CANVAS_HEIGHT - 20, player.y));
+            
+            if (moved) {
+                broadcast({
+                    type: 'playerUpdate',
+                    x: player.x,
+                    y: player.y,
+                    lives: player.lives,
+                    weaponLevel: player.weaponLevel,
+                    alive: player.alive
+                });
+            }
+        }, 1000 / 60);
+    </script>
+</body>
+</html>
